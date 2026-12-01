@@ -1358,8 +1358,16 @@ bool Rasterizer::InvalidateMemory(VAddr addr, u64 size, bool assume_locks) {
         // Not GPU mapped memory, can skip invalidation logic entirely.
         return false;
     }
-    buffer_cache.InvalidateMemory(addr, size, assume_locks);
-    texture_cache.InvalidateMemory(addr, size);
+    const auto invalidate = [this, addr, size] {
+        texture_cache.PrepareCpuWrite(addr, size);
+        buffer_cache.InvalidateMemory(addr, size, true);
+        texture_cache.InvalidateMemory(addr, size);
+    };
+    if (assume_locks) {
+        invalidate();
+    } else {
+        liverpool->SendCommand<true>(invalidate);
+    }
     return true;
 }
 

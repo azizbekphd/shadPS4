@@ -186,6 +186,15 @@ void TextureCache::MarkAsMaybeDirty(ImageId image_id, Image& image) {
     UntrackImage(image_id);
 }
 
+void TextureCache::PrepareCpuWrite(VAddr addr, size_t size) {
+    ForEachImageInRegion(addr, size, [&](ImageId image_id, Image& image) {
+        if (image.CanBeDownloaded()) {
+            DownloadImageMemory(image_id, DownloadMemoryFlags::Sync |
+                                              DownloadMemoryFlags::DiscardBufferCache);
+        }
+    });
+}
+
 void TextureCache::InvalidateMemory(VAddr addr, size_t size) {
     const auto pages_start = PageManager::GetPageAddr(addr);
     const auto pages_end = PageManager::GetNextPageAddr(addr + size - 1);
