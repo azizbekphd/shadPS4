@@ -3,9 +3,9 @@
 
 #pragma once
 
-#include "common/interval_set.h"
 #include "common/types.h"
 #include "video_core/buffer_cache/buffer.h"
+#include "video_core/buffer_cache/range_set.h"
 #include "video_core/renderer_vulkan/vk_staging_buffer_pool.h"
 #include "video_core/texture_cache/image.h"
 #include "video_core/texture_cache/types.h"
@@ -94,7 +94,7 @@ private:
     StagingBufferPool staging_pool;
     struct BufferBarriers {
         const VideoCore::Buffer* handle;
-        using AccessList = IntervalList<Interval>;
+        using AccessList = VideoCore::RangeSet;
         AccessList read_ranges;
         AccessList write_ranges;
     };
