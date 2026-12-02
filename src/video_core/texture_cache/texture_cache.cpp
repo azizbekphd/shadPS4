@@ -188,6 +188,7 @@ void TextureCache::MarkAsMaybeDirty(ImageId image_id, Image& image) {
 
 void TextureCache::PrepareCpuWrite(VAddr addr, size_t size) {
     ForEachImageInRegion(addr, size, [&](ImageId image_id, Image& image) {
+        MarkDirtyIfEdgesModified(image);
         if (image.CanBeDownloaded()) {
             DownloadImageMemory(image_id, DownloadMemoryFlags::Sync |
                                               DownloadMemoryFlags::DiscardBufferCache);
